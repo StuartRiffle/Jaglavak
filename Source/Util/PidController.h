@@ -1,35 +1,29 @@
 #pragma once
-struct PidConfig
-{
-    double  _ProportionalGain;
-    double  _IntegralGain;
-    double  _DerivativeGain;
-    double  _Bias;
-};
 
-class PidController
+struct PidController
 {
-    double      _Value;
-    double      _Target;
-    double      _SumError;
-    double      _PrevError;
-    PidConfig   _Config;
+public:
+    float value;
+    float target;
+    float proportionalGain;
+    float derivativeGain;
+    float integralGain;
+    float prevError;
+    float sumError;
 
-    double Update( double value, double dt )
+    float Update(float newValue, float timestep)
     {
-        _Value = _Config._Bias;
+        float error = target - newValue;
+        float slope = (error - prevError) / timestep;
+        
+        sumError += error * timestep;
+        prevError = error;
 
-        double error = _Target - value + _Config._Bias;
-        _Value += _Config._ProportionalGain * error;
+        value =
+            proportionalGain * error +
+            derivativeGain * slope +
+            integralGain * sumError;
 
-        double slope = (_PrevError - error) / dt;
-        _Value += _Config._DerivativeGain * slope;
-
-        _SumError += error * dt;
-        _Value += _Config._IntegralGain * _SumError;
-
-        _PrevError = error;
-        return _Value;
+        return value;
     }
 };
-
